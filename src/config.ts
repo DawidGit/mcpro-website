@@ -52,6 +52,9 @@ export const siteConfig: SiteConfig = {
     // Google Business Profile by CID (same profile as googleMapsUrl, entity /g/11z_69tf8z)
     "https://www.google.com/maps?cid=3843436488364731680",
     "https://www.linkedin.com/company/144194968/",
+    "https://www.facebook.com/profile.php?id=61597024110362",
+    "https://www.instagram.com/mcpro2006/",
+    "https://www.pinterest.com/01dsoeo3qknq7ok6msk0h492lcxoqd/",
   ],
 };
 
@@ -145,7 +148,9 @@ export interface ServiceItem {
   /** Optional photo shown next to this service in the grid (interleaved with service cards) */
   image?: string;
   imageAlt?: string;
-  /** Links to the matching service pages (src/pages.ts), shown under the card */
+  /** First button: the service page (src/pages.ts) that covers this card */
+  cta?: FooterLink;
+  /** More buttons to related service pages, shown after the first one */
   pageLinks?: FooterLink[];
 }
 
@@ -164,7 +169,8 @@ export const servicesConfig: ServicesConfig = {
     {
       iconName: "Building2",
       title: "Commercial Remodeling",
-      pageLinks: [{ label: "General contractor in Chicago", href: "/general-contractor-chicago" }, { label: "Commercial remodeling", href: "/commercial-remodeling" }, { label: "Restaurants", href: "/restaurant-remodeling" }, { label: "Retail & pharmacy", href: "/retail-remodeling" }, { label: "Hotels & hospitality", href: "/hospitality-remodeling" }],
+      cta: { label: "Commercial remodeling", href: "/commercial-remodeling" },
+      pageLinks: [{ label: "Restaurant remodeling", href: "/restaurant-remodeling" }, { label: "Retail store build-outs", href: "/retail-remodeling" }, { label: "Hotel renovation", href: "/hospitality-remodeling" }],
       image: assetPath("/service-commercial-restaurant.jpg"),
       imageAlt: "Restaurant dining room remodel in progress with new booths, wood paneling and pendant lighting",
       description:
@@ -180,6 +186,7 @@ export const servicesConfig: ServicesConfig = {
     {
       iconName: "Wrench",
       title: "Self-Performed Trades",
+      cta: { label: "Trades we self-perform", href: "/general-contractor-chicago" },
       image: assetPath("/service-crew-plans.jpg"),
       imageAlt: "MC PRO crew lead reviewing drawings on a framing job",
       description:
@@ -198,7 +205,7 @@ export const servicesConfig: ServicesConfig = {
     {
       iconName: "Moon",
       title: "Night & After-Hours Work",
-      pageLinks: [{ label: "How our night work runs", href: "/night-work" }],
+      cta: { label: "Phased & after-hours work", href: "/night-work" },
       image: assetPath("/featured-office-complex.jpg"),
       imageAlt: "Commercial building entrance lit up at dusk",
       description:
@@ -213,6 +220,8 @@ export const servicesConfig: ServicesConfig = {
     {
       iconName: "ClipboardList",
       title: "General Contracting",
+      cta: { label: "General contractor in Chicago", href: "/general-contractor-chicago" },
+      pageLinks: [{ label: "Service area", href: "/service-area" }],
       image: assetPath("/service-site-coordination.jpg"),
       imageAlt: "MC PRO team coordinating on a commercial building site",
       description:
@@ -228,6 +237,7 @@ export const servicesConfig: ServicesConfig = {
     {
       iconName: "PenLine",
       title: "Pre-Construction & Coordination",
+      cta: { label: "How we run a project", href: "/general-contractor-chicago" },
       image: assetPath("/service-commercial-buildout.jpg"),
       imageAlt: "Commercial storefront interior during build-out with ceiling grid, framing and new counters",
       description:
@@ -443,6 +453,9 @@ export const footerConfig: FooterConfig = {
   // Keep in sync with siteConfig.sameAs
   socialLinks: [
     { iconName: "Linkedin", href: "https://www.linkedin.com/company/144194968/", label: "MC PRO, Inc. on LinkedIn" },
+    { iconName: "Facebook", href: "https://www.facebook.com/profile.php?id=61597024110362", label: "MC PRO, Inc. on Facebook" },
+    { iconName: "Instagram", href: "https://www.instagram.com/mcpro2006/", label: "MC PRO, Inc. on Instagram" },
+    { iconName: "Pinterest", href: "https://www.pinterest.com/01dsoeo3qknq7ok6msk0h492lcxoqd/", label: "MC PRO, Inc. on Pinterest" },
   ],
   tagline: "",
   copyright: "© 2026 MC PRO, Inc. All rights reserved.",

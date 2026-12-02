@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
+  ArrowRight,
   Building2,
   Camera,
   ClipboardList,
@@ -203,19 +204,28 @@ export function Services() {
                         ))}
                       </ul>
                     )}
-                    {service.pageLinks && service.pageLinks.length > 0 && (
-                      <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-body">
-                        {service.pageLinks.map((link) => (
-                          <a
-                            key={link.href}
-                            href={link.href}
-                            className="font-semibold text-forest-dark underline underline-offset-4 decoration-forest-dark/30 hover:decoration-forest-dark"
-                          >
-                            {link.label} →
-                          </a>
-                        ))}
-                      </p>
-                    )}
+                    {(() => {
+                      const links = [...(service.cta ? [service.cta] : []), ...(service.pageLinks ?? [])];
+                      if (links.length === 0) return null;
+                      return (
+                        // Pills sit side by side and wrap to the next row when they run out of space.
+                        <div className="mt-7 flex flex-wrap gap-2.5 md:gap-3">
+                          {links.map((link) => (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              className="group inline-flex max-w-full items-center gap-1.5 md:gap-2 rounded-full bg-forest-dark px-3.5 py-2.5 md:px-5 md:py-3 text-[0.8rem] md:text-sm font-semibold font-body leading-snug text-white shadow-md hover:bg-forest-mid transition-colors duration-300"
+                            >
+                              <span>{link.label}</span>
+                              <ArrowRight
+                                className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1"
+                                strokeWidth={1.75}
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </article>

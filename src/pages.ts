@@ -236,12 +236,12 @@ export const servicePages: ServicePage[] = [
   {
     slug: 'restaurant-remodeling',
     navLabel: 'Restaurant Remodeling',
-    metaTitle: 'Restaurant Remodeling Contractor in Illinois | MC PRO',
+    metaTitle: 'Restaurant Remodeling Contractor in Chicago | MC PRO',
     metaDescription:
-      'Quick-service restaurant remodels done overnight so you stay open. 200+ restaurant remodels across 14 brand decor packages. Streamwood, IL.',
-    h1: 'Restaurant Remodeling Contractor That Keeps You Open',
+      'Restaurant remodels and build-outs in Chicago, done overnight so you stay open. 200+ remodels across 14 brand decor packages. Call (773) 550-0250.',
+    h1: 'Restaurant Remodeling and Build-Out Contractor in Chicago',
     intro: [
-      'Restaurant remodeling is the core of our business. MC PRO, Inc. has completed more than 200 remodels for a national quick-service restaurant brand, across 14 brand decor packages.',
+      'Restaurant remodeling is the core of our business. MC PRO, Inc. is a commercial general contractor in Streamwood, Illinois, and has completed more than 200 remodels for a national quick-service restaurant brand, across 14 brand decor packages, in Chicago, the suburbs, Illinois and Wisconsin.',
       'We build around your operating hours. Front-of-house remodels have been completed in three overnight shifts while the restaurant stayed open every day.',
     ],
     image: assetPath('/service-commercial-restaurant.jpg'),
@@ -256,6 +256,18 @@ export const servicePages: ServicePage[] = [
           'Ceilings, lighting and electrical',
           'Floors: tile, grinding and prep',
           'Restrooms, finishes, painting and wallcovering',
+        ],
+      },
+      {
+        heading: 'Dining room renovations',
+        body: [
+          'The dining room is what your guests see, so it is where most remodels start. We remove and replace booths and seating areas, wall finishes, ceilings and lighting, floors and tile, and finish carpentry. Work is split into overnight shifts, so the dining room is clean and open for service every morning.',
+        ],
+      },
+      {
+        heading: 'Restaurant build-outs',
+        body: [
+          'For an interior build-out we act as the general contractor: we verify the drawings, plan the schedule, order materials early and coordinate plumbing, HVAC and fire-sprinkler partners. Our own crews self-perform demolition, framing and carpentry, ACT ceilings, tile and floor prep, electrical, painting and finishes, so one company is accountable for the result.',
         ],
       },
       {
@@ -278,6 +290,11 @@ export const servicePages: ServicePage[] = [
           'It depends on scope. Front-of-house remodels have been completed in three overnight shifts while the restaurant stayed open every day.',
       },
       {
+        question: 'Can you renovate the dining room without closing the restaurant?',
+        answer:
+          'Yes. We work in overnight shifts and leave the dining room clean and ready for service every morning.',
+      },
+      {
         question: 'Do you work with franchise owners and brand programs?',
         answer:
           'Yes. We have delivered more than 200 remodels for a national quick-service brand across 14 decor packages, and references are available on request.',
@@ -285,20 +302,20 @@ export const servicePages: ServicePage[] = [
       {
         question: 'Do you handle multiple locations?',
         answer:
-          'Yes. We take on multi-location restaurant work across the Chicago area, Illinois and Wisconsin.',
+          'Yes. We take on multi-location restaurant work across Chicago, the suburbs, Illinois and Wisconsin.',
       },
     ],
-    related: ['night-work', 'commercial-remodeling', 'general-contractor-chicago', 'service-area'],
+    related: ['night-work', 'retail-remodeling', 'commercial-remodeling', 'service-area'],
   },
   {
     slug: 'retail-remodeling',
-    navLabel: 'Retail & Pharmacy Remodeling',
-    metaTitle: 'Retail & Pharmacy Remodeling Contractor | MC PRO',
+    navLabel: 'Retail Remodeling & Build-Outs',
+    metaTitle: 'Retail Store Remodeling & Build-Out Contractor | MC PRO',
     metaDescription:
-      'Retail store, pharmacy and bank remodels in the Chicago area, phased so you keep serving customers. Self-performed trades. Call (773) 550-0250.',
-    h1: 'Retail, Pharmacy and Bank Remodeling',
+      'Retail store remodels and build-outs in the Chicago area, phased so you stay open. Multi-location programs, self-performed trades. Call (773) 550-0250.',
+    h1: 'Retail Store Remodeling and Build-Out Contractor',
     intro: [
-      'MC PRO, Inc. remodels retail stores, pharmacies, banks and other service locations across the Chicago area. We phase the work so your doors stay open and your customers can still shop.',
+      'MC PRO, Inc. is a commercial general contractor that remodels and builds out retail stores, pharmacies and other service locations across the Chicago area, Illinois and Wisconsin. We phase the work so your doors stay open and your customers can still shop.',
       'Our own crews self-perform demolition, carpentry, ceilings, flooring, electrical and finishes, so one contractor is accountable for quality and schedule.',
     ],
     image: assetPath('/project-office-1.jpg'),
@@ -309,11 +326,24 @@ export const servicePages: ServicePage[] = [
         heading: 'Typical retail scopes',
         bullets: [
           'Store refreshes and full interior remodels',
+          'Interior build-outs of retail spaces',
           'Pharmacy and service-counter build-outs',
           'Bank branch and service location updates',
           'Acoustical ceilings (ACT) and lighting',
           'Flooring and tile',
           'Painting, wallcovering and finish carpentry',
+        ],
+      },
+      {
+        heading: 'Retail build-outs',
+        body: [
+          'For a build-out we take the space from demolition to opening day as the general contractor: drawing verification, schedule, material ordering, our own crews for the core trades and coordinated plumbing, HVAC and fire-sprinkler partners. Inspections are scheduled as the work progresses, so opening dates hold.',
+        ],
+      },
+      {
+        heading: 'Multi-location retail renovations',
+        body: [
+          'When the same scope rolls out to several stores, consistency matters as much as speed. We work from one set of brand standards, verify drawings for every location, order materials early and use the same crews and the same checklist from store to store. The process comes from more than 200 multi-location remodels for a national restaurant brand.',
         ],
       },
       {
@@ -330,22 +360,27 @@ export const servicePages: ServicePage[] = [
           'Yes. We phase the work and move noisy tasks to night and after-hours shifts so the store keeps operating.',
       },
       {
+        question: 'Do you take on remodels for several stores at once?',
+        answer:
+          'Yes. We run multi-location programs across the Chicago area, Illinois and Wisconsin with the same crews and checklist at every store.',
+      },
+      {
         question: 'How are inspections handled?',
         answer:
           'We coordinate inspections between shifts as part of the schedule so work keeps moving.',
       },
     ],
-    related: ['commercial-remodeling', 'night-work', 'general-contractor-chicago', 'service-area'],
+    related: ['commercial-remodeling', 'night-work', 'restaurant-remodeling', 'service-area'],
   },
   {
     slug: 'hospitality-remodeling',
     navLabel: 'Hotel & Hospitality Renovation',
-    metaTitle: 'Hotel & Hospitality Renovation Contractor, IL | MC PRO',
+    metaTitle: 'Hotel Renovation Contractor: Lobbies & Guest Rooms | MC PRO',
     metaDescription:
-      'Hotel and hospitality renovations in Illinois and Wisconsin, phased around your guests with night and after-hours work. Streamwood, IL contractor.',
-    h1: 'Hotel and Hospitality Renovation Contractor',
+      'Hotel lobby, guest room and common area renovations in Illinois and Wisconsin, phased around your guests with night and after-hours work.',
+    h1: 'Hotel Renovation Contractor for Lobbies, Guest Rooms and Common Areas',
     intro: [
-      'MC PRO, Inc. renovates hotels and hospitality spaces in Illinois and Wisconsin. We plan the work around your guests: phased areas, night and after-hours shifts and clean, safe spaces every morning.',
+      'MC PRO, Inc. is a commercial general contractor that renovates hotels and hospitality spaces in Illinois and Wisconsin: lobbies, guest rooms, corridors, restaurants and bars. We plan the work around your guests: phased areas, night and after-hours shifts and clean, safe spaces every morning.',
       'We self-perform the trades that matter most in guest-facing spaces, from demolition and carpentry to ceilings, tile, finishes and electrical.',
     ],
     image: assetPath('/project-restaurant-1.jpg'),
@@ -355,12 +390,25 @@ export const servicePages: ServicePage[] = [
       {
         heading: 'Hospitality spaces we renovate',
         bullets: [
-          'Lobbies and common areas',
+          'Lobbies, front desks and common areas',
+          'Guest rooms',
           'Restaurants, bars and lounges',
           'Corridors and back-of-house areas',
           'Ceilings, lighting and electrical',
           'Tile and flooring',
           'Painting, wallcovering and finish carpentry',
+        ],
+      },
+      {
+        heading: 'Hotel lobby renovations',
+        body: [
+          'The lobby never really closes, so we renovate it in phases. Noisy work such as demolition and cutting happens at night, active work zones are closed off, and the guest path to the front desk and elevators stays open and clean. Ceilings, lighting, flooring, wall finishes and finish carpentry are handled by our own crews.',
+        ],
+      },
+      {
+        heading: 'Guest room renovations',
+        body: [
+          'We renovate guest rooms floor by floor or in blocks of rooms, so the hotel keeps selling the rest of its inventory. Our crews self-perform demolition, flooring and tile, painting and wallcovering, ceilings, electrical and finish carpentry, and every block is cleaned and ready before it goes back into service.',
         ],
       },
       {
@@ -377,22 +425,32 @@ export const servicePages: ServicePage[] = [
           'Yes. We phase the work and use night and after-hours shifts so the property keeps operating.',
       },
       {
+        question: 'Do you renovate guest rooms?',
+        answer:
+          'Yes. We renovate guest rooms floor by floor or in blocks of rooms, so the rest of the hotel stays available to guests.',
+      },
+      {
+        question: 'How do you renovate a lobby while guests are checking in?',
+        answer:
+          'We work in phases, move noisy work to night shifts and keep a clean, safe path to the front desk and elevators at all times.',
+      },
+      {
         question: 'Do you work outside Illinois?',
         answer:
           'Yes. We also work in Wisconsin, and our MEP team is licensed in both Illinois and Wisconsin.',
       },
     ],
-    related: ['night-work', 'commercial-remodeling', 'restaurant-remodeling', 'service-area'],
+    related: ['night-work', 'restaurant-remodeling', 'commercial-remodeling', 'service-area'],
   },
   {
     slug: 'night-work',
-    navLabel: 'Night & After-Hours Work',
-    metaTitle: 'Night & After-Hours Commercial Construction | MC PRO',
+    navLabel: 'Night & Phased Work',
+    metaTitle: 'Phased & After-Hours Commercial Renovations | MC PRO',
     metaDescription:
-      'Overnight and after-hours remodeling so your business stays open. Phased work, inspections between shifts, daily photo updates. Chicago area.',
-    h1: 'Night and After-Hours Commercial Construction',
+      'Phased and overnight commercial renovations in occupied spaces, so your business stays open. Inspections between shifts, daily photo updates.',
+    h1: 'Phased and After-Hours Commercial Renovations in Occupied Spaces',
     intro: [
-      'Closing for a remodel costs revenue and customers. MC PRO, Inc. schedules demolition and noisy work overnight and after hours, so restaurants, stores, banks and hotels stay open while we build.',
+      'Closing for a remodel costs revenue and customers. MC PRO, Inc. is a commercial general contractor that renovates occupied spaces: we phase the work and schedule demolition and noisy work overnight and after hours, so restaurants, stores, banks and hotels stay open while we build.',
       'Front-of-house restaurant remodels have been completed in three overnight shifts while the restaurant stayed open every day.',
     ],
     image: assetPath('/featured-office-complex.jpg'),
@@ -400,10 +458,21 @@ export const servicePages: ServicePage[] = [
     serviceType: 'Night and after-hours construction',
     sections: [
       {
+        heading: 'How phased renovations work',
+        body: [
+          'We split the space into work zones and plan the order with you before work starts. Each phase is closed off from customers and staff, finished, cleaned and handed back before the next one opens. You always know which area is affected and when.',
+        ],
+        bullets: [
+          'A phasing plan agreed before work starts',
+          'Work zones closed off from customers and staff',
+          'Each phase cleaned and handed back before the next begins',
+          'Inspections coordinated between phases',
+        ],
+      },
+      {
         heading: 'How night work runs',
         bullets: [
           'Overnight shifts for demolition and noisy work',
-          'Phased work in occupied spaces',
           'Inspections coordinated between shifts',
           'Daily photo progress updates after every shift',
           'Space cleaned and ready before opening',
@@ -418,9 +487,14 @@ export const servicePages: ServicePage[] = [
     ],
     faqs: [
       {
-        question: 'Which businesses use night and after-hours work?',
+        question: 'Which businesses use phased and after-hours work?',
         answer:
           'Mostly businesses that cannot close: quick-service restaurants, retail stores and pharmacies, banks and service locations, and hotels.',
+      },
+      {
+        question: 'What is a phased renovation?',
+        answer:
+          'The space is renovated one zone at a time. The rest of the business keeps operating, and each zone is cleaned and handed back before the next one starts.',
       },
       {
         question: 'How do I know what happened overnight?',
