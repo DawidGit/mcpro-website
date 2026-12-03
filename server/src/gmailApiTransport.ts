@@ -13,13 +13,10 @@
 
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 import type { MailMessage, MailTransport } from './devTransport.js';
+import { createGoogleAccessToken } from './googleOAuth.js';
 
-const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SEND_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 export const GMAIL_SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
-
-/** Refresh the access token this long before Google says it expires. */
-const EXPIRY_MARGIN_MS = 60_000;
 
 export interface GmailApiConfig {
   clientId: string;
@@ -37,48 +34,15 @@ export interface GmailApiTransport extends MailTransport {
 
 export function createGmailApiTransport(config: GmailApiConfig): GmailApiTransport {
   const doFetch = config.fetch ?? fetch;
-  const now = config.now ?? Date.now;
-  let cached: { token: string; expiresAt: number } | null = null;
-
-  async function accessToken(): Promise<string> {
-    if (cached && now() < cached.expiresAt) return cached.token;
-
-    const response = await doFetch(TOKEN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: config.clientId,
-        client_secret: config.clientSecret,
-        refresh_token: config.refreshToken,
-        grant_type: 'refresh_token',
-      }).toString(),
-    });
-    const data = (await response.json().catch(() => ({}))) as {
-      access_token?: string;
-      expires_in?: number;
-      scope?: string;
-      error?: string;
-      error_description?: string;
-    };
-    if (!response.ok || !data.access_token) {
-      // invalid_grant = token revoked or expired (e.g. mailbox password changed).
-      throw new Error(
-        `Gmail token refresh failed (${response.status} ${data.error ?? ''}): ${data.error_description ?? 'no details'}`
-      );
-    }
-    if (!(data.scope ?? '').split(' ').includes(GMAIL_SEND_SCOPE)) {
-      throw new Error(`Gmail token lacks the ${GMAIL_SEND_SCOPE} scope (got: ${data.scope ?? 'none'})`);
-    }
-    cached = {
-      token: data.access_token,
-      expiresAt: now() + (data.expires_in ?? 3600) * 1000 - EXPIRY_MARGIN_MS,
-    };
-    return cached.token;
-  }
+  const token = createGoogleAccessToken({
+    ...config,
+    label: 'Gmail',
+    requiredScopes: [GMAIL_SEND_SCOPE],
+  });
 
   return {
     async verify() {
-      await accessToken();
+      await token.get();
     },
 
     async sendMail(mail: MailMessage) {
@@ -94,10 +58,10 @@ export function createGmailApiTransport(config: GmailApiConfig): GmailApiTranspo
         .compile()
         .build();
 
-      const token = await accessToken();
+      const accessToken = await token.get();
       const response = await doFetch(SEND_URL, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ raw: mime.toString('base64url') }),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -105,7 +69,7 @@ export function createGmailApiTransport(config: GmailApiConfig): GmailApiTranspo
         error?: { message?: string };
       };
       if (!response.ok || !data.id) {
-        if (response.status === 401) cached = null; // token rejected: refresh on the next send
+        if (response.status === 401) token.invalidate(); // token rejected: refresh on the next send
         throw new Error(`Gmail send failed (${response.status}): ${data.error?.message ?? 'no details'}`);
       }
       return { messageId: data.id };

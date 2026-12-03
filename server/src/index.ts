@@ -4,6 +4,11 @@ import { verifyTurnstileToken } from './turnstile.js';
 import { createRateLimiter } from './rateLimiter.js';
 import { createDevTransporter, type MailMessage, type MailTransport } from './devTransport.js';
 import { createGmailApiTransport } from './gmailApiTransport.js';
+import { createDevCalendarClient, createGoogleCalendarClient, type CalendarClient } from './googleCalendar.js';
+import { createBookingService } from './booking.js';
+
+/** Most meetings the website books per day, across all visitors (invitation-spam guard). */
+const MAX_BOOKINGS_PER_DAY = 8;
 
 interface GmailEnv {
   clientId: string;
@@ -22,12 +27,21 @@ interface ServerEnv {
   smtpPass: string;
   mailFrom: string;
   mailTo: string;
+  /** Refresh token with the Calendar scopes; uses the Gmail OAuth client. Unset → booking off (or a dev calendar in DEV mode). */
+  calendarRefreshToken: string;
 }
 
 function readEnv(): ServerEnv {
   const gmailVars = ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'];
   const useGmail = Boolean(process.env.GMAIL_REFRESH_TOKEN);
-  const required = ['TURNSTILE_SECRET_KEY', 'MAIL_TO', ...(useGmail ? [...gmailVars, 'GMAIL_SENDER'] : ['SMTP_USER'])];
+  const useCalendar = Boolean(process.env.GCAL_REFRESH_TOKEN);
+  const required = [
+    'TURNSTILE_SECRET_KEY',
+    'MAIL_TO',
+    ...(useGmail ? [...gmailVars, 'GMAIL_SENDER'] : ['SMTP_USER']),
+    // The Calendar token was issued to the same OAuth client as the Gmail one.
+    ...(useCalendar ? ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET'] : []),
+  ];
   const missing = required.filter((name) => !process.env[name]);
   if (missing.length > 0) {
     console.error(`Missing required environment variables: ${missing.join(', ')}`);
@@ -52,6 +66,7 @@ function readEnv(): ServerEnv {
     // The Gmail API always sends as the token's mailbox, so From must be that address.
     mailFrom: (useGmail ? process.env.GMAIL_SENDER : process.env.MAIL_FROM || process.env.SMTP_USER) ?? '',
     mailTo: process.env.MAIL_TO!,
+    calendarRefreshToken: process.env.GCAL_REFRESH_TOKEN ?? '',
   };
 }
 
@@ -101,6 +116,31 @@ function createTransporter(env: ServerEnv): MailTransport {
   };
 }
 
+function createCalendar(env: ServerEnv): CalendarClient | null {
+  if (env.calendarRefreshToken) {
+    const calendar = createGoogleCalendarClient({
+      clientId: process.env.GMAIL_CLIENT_ID!,
+      clientSecret: process.env.GMAIL_CLIENT_SECRET!,
+      refreshToken: env.calendarRefreshToken,
+    });
+    calendar.verify().then(
+      () => console.log('Google Calendar: meeting booking ready'),
+      (error: unknown) =>
+        console.error(
+          `Google Calendar: MEETING BOOKING IS BROKEN — bookings will fail. ${error instanceof Error ? error.message : String(error)}`
+        )
+    );
+    return calendar;
+  }
+  // Same rule as email: no credentials at all → local dev mode with a fake calendar.
+  if (!env.gmail && !env.smtpPass) {
+    console.warn('No GCAL_REFRESH_TOKEN — DEV mode calendar (every slot free, events are logged, not created).');
+    return createDevCalendarClient();
+  }
+  console.warn('No GCAL_REFRESH_TOKEN — meeting booking is switched off.');
+  return null;
+}
+
 function main(): void {
   const env = readEnv();
   const transporter = createTransporter(env);
@@ -128,11 +168,15 @@ function main(): void {
       console.error('Email delivery failed:', error);
       return { ok: false };
     }
-  };  const deps: AppDependencies = {
+  };
+
+  const calendar = createCalendar(env);
+  const deps: AppDependencies = {
     turnstileSecret: env.turnstileSecret,
     verifyTurnstile: verifyTurnstileToken,
     sendMail,
     rateLimiter: createRateLimiter({ windowMs: 60_000, max: 5 }),
+    booking: calendar ? createBookingService({ calendar, maxPerDay: MAX_BOOKINGS_PER_DAY }) : null,
   };
 
   const app = createApp(deps);

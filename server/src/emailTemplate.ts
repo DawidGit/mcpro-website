@@ -82,3 +82,62 @@ export function buildContactEmail(data: ContactEmailData): RenderedEmail {
 
   return { subject, text, html };
 }
+
+export interface BookingEmailData {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  projectType: string;
+  /** e.g. "Phone call" */
+  meetingTypeLabel: string;
+  /** e.g. "Thursday, December 4, 2026 at 9:30 AM CST" */
+  when: string;
+  note: string;
+}
+
+export function buildBookingEmail(data: BookingEmailData): RenderedEmail {
+  const label = projectTypeLabel(data.projectType);
+
+  const subject = `[MC Pro Website] Meeting booked — ${data.name} — ${data.when}`;
+
+  const text = [
+    'A meeting was booked on the MC Pro website. It is already in the calendar and the client has the invitation.',
+    '',
+    `When: ${data.when} (30 min)`,
+    `Type: ${data.meetingTypeLabel}`,
+    '',
+    `Name: ${data.name}`,
+    `Email: ${data.email}`,
+    `Phone: ${data.phone}`,
+    `Company: ${data.company || '—'}`,
+    `Project type: ${label}`,
+    '',
+    'Note:',
+    data.note || '—',
+    '',
+    '— Sent automatically by mcprogc.com contact form',
+  ].join('\n');
+
+  const row = (name: string, value: string) =>
+    `<tr><td style="padding:6px 12px 6px 0;color:#6b7280;white-space:nowrap">${name}</td><td style="padding:6px 0">${value}</td></tr>`;
+
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#1f2937">
+  <h2 style="margin:0 0 8px;font-size:18px;color:#111827">Meeting booked</h2>
+  <p style="margin:0 0 16px;font-size:14px;color:#4b5563">It is already in the calendar and the client has the invitation.</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px">
+    ${row('When', `<strong>${escapeHtml(data.when)}</strong> (30 min)`)}
+    ${row('Type', escapeHtml(data.meetingTypeLabel))}
+    ${row('Name', `<strong>${escapeHtml(data.name)}</strong>`)}
+    ${row('Email', `<a href="mailto:${escapeHtml(data.email)}">${escapeHtml(data.email)}</a>`)}
+    ${row('Phone', escapeHtml(data.phone))}
+    ${row('Company', escapeHtml(data.company || '—'))}
+    ${row('Project type', escapeHtml(label))}
+  </table>
+  <h3 style="margin:24px 0 8px;font-size:14px;color:#374151">Note</h3>
+  <p style="margin:0;padding:12px 16px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;white-space:pre-line">${escapeHtml(data.note || '—').replaceAll('\n', '<br>')}</p>
+  <p style="margin:24px 0 0;font-size:12px;color:#9ca3af">Sent automatically by mcprogc.com contact form</p>
+</div>`;
+
+  return { subject, text, html };
+}

@@ -1,8 +1,10 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { contactFormSchema } from './validation.js';
+import { bookingSchema, contactFormSchema } from './validation.js';
 import { verifyTurnstileToken, type TurnstileResult } from './turnstile.js';
-import { buildContactEmail } from './emailTemplate.js';
+import { buildBookingEmail, buildContactEmail, projectTypeLabel } from './emailTemplate.js';
 import type { RateLimiter } from './rateLimiter.js';
+import { MEETING_TYPE_LABELS, type BookingService } from './booking.js';
+import { BOOKING_TIME_ZONE, SLOT_MINUTES } from './slots.js';
 
 export interface SendMailResult {
   ok: boolean;
@@ -27,6 +29,8 @@ export interface AppDependencies {
     headers: MailHeaders
   ) => Promise<SendMailResult>;
   rateLimiter: RateLimiter;
+  /** Meeting bookings; null when no calendar is configured (booking is then switched off). */
+  booking: BookingService | null;
 }
 
 function clientIp(req: Request): string {
@@ -38,6 +42,41 @@ function clientIp(req: Request): string {
 function jsonError(res: Response, status: number, message: string, extra?: Record<string, unknown>): void {
   res.status(status).json({ ok: false, message, ...extra });
 }
+
+/**
+ * Checks shared by the form endpoints: JSON only, per-IP rate limit, honeypot.
+ * Returns false when it already answered the request.
+ */
+function acceptFormPost(req: Request, res: Response, deps: AppDependencies, botSuccessMessage: string): boolean {
+  const contentType = req.headers['content-type'] ?? '';
+  if (!contentType.includes('application/json')) {
+    jsonError(res, 415, 'Unsupported content type. Please submit the form from the website.');
+    return false;
+  }
+
+  // Rate limit first — cheap, before any parsing work.
+  const limit = deps.rateLimiter.check(clientIp(req));
+  if (!limit.allowed) {
+    const retryAfterSec = Math.max(1, Math.ceil((limit.retryAfterMs ?? 60_000) / 1000));
+    res.setHeader('Retry-After', String(retryAfterSec));
+    jsonError(res, 429, 'Too many requests. Please try again later.');
+    return false;
+  }
+
+  // Honeypot — bots get a fake success, nothing is sent or booked.
+  if (typeof req.body?.botcheck === 'string' && req.body.botcheck !== '') {
+    res.status(200).json({ ok: true, message: botSuccessMessage });
+    return false;
+  }
+  return true;
+}
+
+const BOOKING_FAILURES = {
+  'invalid-slot': [409, 'That time is no longer available. Please pick another time.'],
+  taken: [409, 'Someone just booked that time. Please pick another time.'],
+  'email-limit': [409, 'You already booked a meeting today. To change it, reply to the calendar invitation or call us.'],
+  'daily-limit': [503, 'Online booking is full for today. Please send us a message or call us instead.'],
+} as const;
 
 export function createApp(deps: AppDependencies): Express {
   const app = express();
@@ -55,37 +94,17 @@ export function createApp(deps: AppDependencies): Express {
   // Route is '/contact' — nginx strips the public '/api/' prefix
   // (/api/contact → /contact) before proxying here.
   app.post('/contact', (req: Request, res: Response) => {
-    // 0) Only JSON submissions are accepted.
-    const contentType = req.headers['content-type'] ?? '';
-    if (!contentType.includes('application/json')) {
-      jsonError(res, 415, 'Unsupported content type. Please submit the form from the website.');
-      return;
-    }
-
-    // 1) Rate limit first — cheap, before any parsing work.
+    if (!acceptFormPost(req, res, deps, 'Thank you! Your message has been sent successfully.')) return;
     const ip = clientIp(req);
-    const limit = deps.rateLimiter.check(ip);
-    if (!limit.allowed) {
-      const retryAfterSec = Math.max(1, Math.ceil((limit.retryAfterMs ?? 60_000) / 1000));
-      res.setHeader('Retry-After', String(retryAfterSec));
-      jsonError(res, 429, 'Too many requests. Please try again later.');
-      return;
-    }
 
-    // 2) Honeypot — bots get a fake success, no email is sent.
-    if (typeof req.body?.botcheck === 'string' && req.body.botcheck !== '') {
-      res.status(200).json({ ok: true, message: 'Thank you! Your message has been sent successfully.' });
-      return;
-    }
-
-    // 3) Validate input.
+    // Validate input.
     const parsed = contactFormSchema.safeParse(req.body);
     if (!parsed.success) {
       jsonError(res, 400, 'Invalid form data. Please check your input and try again.');
       return;
     }
 
-    // 4) Verify the Turnstile token server-side (fail closed).
+    // Verify the Turnstile token server-side (fail closed).
     void (async () => {
       const turnstile = await deps.verifyTurnstile(
         parsed.data['cf-turnstile-response'],
@@ -97,7 +116,7 @@ export function createApp(deps: AppDependencies): Express {
         return;
       }
 
-      // 5) Build and send the email.
+      // Build and send the email.
       const email = buildContactEmail(parsed.data);
       const headers: MailHeaders = {
         'X-Contact-Form': 'mcprogc.com',
@@ -117,6 +136,99 @@ export function createApp(deps: AppDependencies): Express {
       }
 
       res.status(200).json({ ok: true, message: 'Thank you! Your message has been sent successfully.' });
+    })().catch(() => {
+      jsonError(res, 500, 'Unexpected server error. Please try again later.');
+    });
+  });
+
+  // Free meeting slots for the booking form. Not rate limited per IP: it is a
+  // cached read, and visitors may open it several times while choosing.
+  app.get('/availability', (_req: Request, res: Response) => {
+    if (!deps.booking) {
+      res.json({ ok: true, enabled: false, days: [] });
+      return;
+    }
+    deps.booking.availability().then(
+      (days) => {
+        res.setHeader('Cache-Control', 'no-store');
+        res.json({ ok: true, enabled: true, timeZone: BOOKING_TIME_ZONE, slotMinutes: SLOT_MINUTES, days });
+      },
+      (error: unknown) => {
+        console.error('Availability lookup failed:', error);
+        jsonError(res, 503, 'Online booking is unavailable right now. Please send us a message or call us.');
+      }
+    );
+  });
+
+  app.post('/booking', (req: Request, res: Response) => {
+    const booking = deps.booking;
+    if (!booking) {
+      jsonError(res, 503, 'Online booking is unavailable right now. Please send us a message or call us.');
+      return;
+    }
+    if (!acceptFormPost(req, res, deps, 'Your meeting is booked. Check your email for the calendar invitation.')) return;
+
+    const parsed = bookingSchema.safeParse(req.body);
+    if (!parsed.success) {
+      jsonError(res, 400, 'Invalid booking data. Please check your input and try again.');
+      return;
+    }
+    const input = parsed.data;
+
+    void (async () => {
+      const turnstile = await deps.verifyTurnstile(input['cf-turnstile-response'], deps.turnstileSecret, clientIp(req));
+      if (!turnstile.ok) {
+        jsonError(res, 403, 'Captcha verification failed. Please refresh the page and try again.');
+        return;
+      }
+
+      let result;
+      try {
+        result = await booking.book({
+          name: input.name,
+          email: input.email,
+          phone: input.phone,
+          company: input.company,
+          projectTypeLabel: projectTypeLabel(input.projectType),
+          meetingType: input.meetingType,
+          start: Date.parse(input.start),
+          note: input.note,
+        });
+      } catch (error) {
+        console.error('Booking failed:', error);
+        jsonError(res, 503, 'We could not book the meeting. Please try again, send us a message or call us.');
+        return;
+      }
+      if (!result.ok) {
+        const [status, message] = BOOKING_FAILURES[result.reason];
+        jsonError(res, status, message, { reason: result.reason });
+        return;
+      }
+
+      // The event and the client's invitation exist now, so a failed notification
+      // email is only logged: the booking itself succeeded.
+      const email = buildBookingEmail({
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        company: input.company,
+        projectType: input.projectType,
+        meetingTypeLabel: MEETING_TYPE_LABELS[input.meetingType],
+        when: result.when,
+        note: input.note,
+      });
+      const sent = await deps.sendMail(email.subject, email.text, email.html, input.email, {
+        'X-Contact-Form': 'mcprogc.com',
+        'X-Project-Type': input.projectType || 'unspecified',
+        'Auto-Submitted': 'auto-generated',
+      });
+      if (!sent.ok) console.error(`Booking notification email failed for the meeting on ${result.when}.`);
+
+      res.status(200).json({
+        ok: true,
+        message: `Your meeting is booked for ${result.when}. Check your email for the calendar invitation.`,
+        start: new Date(result.start).toISOString(),
+      });
     })().catch(() => {
       jsonError(res, 500, 'Unexpected server error. Please try again later.');
     });

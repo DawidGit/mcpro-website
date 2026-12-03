@@ -37,3 +37,33 @@ export const contactFormSchema = z
   .strip();
 
 export type ContactFormInput = z.infer<typeof contactFormSchema>;
+
+const { name, email, company, projectType } = contactFormSchema.shape;
+
+/**
+ * Meeting booking accepted by POST /api/booking.
+ * Phone is required: MC PRO calls it for a phone meeting and uses it as a fallback for Meet.
+ */
+export const bookingSchema = z
+  .object({
+    name,
+    email,
+    phone: z
+      .string()
+      .trim()
+      .max(30)
+      .refine((value) => /^\+?[\d\s().-]{7,20}$/.test(value) && value.replace(/\D/g, '').length >= 7, {
+        message: 'Invalid phone number.',
+      }),
+    company,
+    projectType,
+    meetingType: z.enum(['call', 'online']),
+    /** Slot start as returned by GET /api/availability (ISO-8601 UTC). */
+    start: z.iso.datetime(),
+    note: z.string().trim().max(2000).default(''),
+    'cf-turnstile-response': z.string().min(1),
+    botcheck: z.literal('').optional(),
+  })
+  .strip();
+
+export type BookingInput = z.infer<typeof bookingSchema>;

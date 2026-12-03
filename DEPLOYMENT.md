@@ -410,3 +410,45 @@ For issues or questions:
 - Check logs: `docker compose logs -f`
 - Test health: `curl http://localhost:8080/healthz`
 - Review Nginx config: `docker exec summit-website cat /etc/nginx/conf.d/site.conf`
+
+## Meeting Booking (Google Calendar)
+
+The contact form's "Book a meeting" tab reads free time from, and creates events in,
+the primary calendar of the `GMAIL_SENDER` mailbox. It uses its own refresh token,
+`GCAL_REFRESH_TOKEN`, issued to the same OAuth client as `GMAIL_CLIENT_ID`, with only:
+
+- `https://www.googleapis.com/auth/calendar.freebusy`
+- `https://www.googleapis.com/auth/calendar.events.owned`
+
+The Gmail token stays `gmail.send`-only. Without `GCAL_REFRESH_TOKEN` the tab tells
+visitors to send a message or call instead. On startup the API logs
+`Google Calendar: meeting booking ready` or `MEETING BOOKING IS BROKEN`.
+
+Rules (server/src/slots.ts, server/src/booking.ts): Mon–Fri, 30-minute slots from
+9:00 AM to 2:30 PM Chicago time (the last meeting ends at 3:00 PM), from the next business day up to 60 days ahead,
+skipping office holidays (observed New Year's Day, Memorial Day, Independence Day, Labor Day,
+Thanksgiving and the Friday after, Christmas Day; other days off: block them in the calendar),
+15 minutes clear of other events, one booking per email per day, at most 8 per day.
+
+### Creating the token
+
+1. Google Cloud console, same project as the Gmail client: **APIs & Services → Library →
+   Google Calendar API → Enable**. A new API can take a few minutes to start working
+   (403 "Permission denied on the service" until then).
+2. **Google Auth Platform → Audience**: keep the app **Internal** (Workspace-only), or
+   published. An External app in Testing loses its refresh tokens after 7 days.
+3. **Google Auth Platform → Data Access → Add or remove scopes → Manually add scopes**:
+   add the two scopes above and save.
+4. **Google Auth Platform → Clients →** the Gmail client: make sure
+   `https://developers.google.com/oauthplayground` is an authorized redirect URI.
+5. https://developers.google.com/oauthplayground → gear icon → **Use your own OAuth
+   credentials** (client ID and secret from step 4; without this the token belongs to the
+   Playground and expires in 24 h) → Step 1, **Input your own scopes**: both scopes,
+   space-separated → **Authorize APIs** as the `GMAIL_SENDER` mailbox → Step 2,
+   **Exchange authorization code for tokens** → copy the **Refresh token**.
+6. Optional check, Step 3: `POST https://www.googleapis.com/calendar/v3/freeBusy` with
+   body `{"timeMin":"…","timeMax":"…","items":[{"id":"primary"}]}` should return 200.
+7. Put it in the server's `.env` as `GCAL_REFRESH_TOKEN=…` and restart `contact-api`.
+
+The token stops working if the mailbox password changes or the app's access is removed at
+https://myaccount.google.com/permissions; repeat step 5 then.
