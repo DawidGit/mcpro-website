@@ -298,7 +298,7 @@ export function ContactForm() {
                 <option value="">Select a meeting type</option>
                 <option value="call">Phone call</option>
                 <option value="online">Online meeting (Google Meet)</option>
-                <option value="office">In person at our office</option>
+                <option value="office">In-person</option>
               </select>
               {booking.meetingType === 'office' && (
                 <p className="text-xs font-body text-white/55">

@@ -32,7 +32,7 @@ export const OFFICE_ADDRESS = '724 Bonded Parkway, Streamwood, IL 60107';
 export const MEETING_TYPE_LABELS: Record<MeetingType, string> = {
   call: 'Phone call',
   online: 'Online meeting (Google Meet)',
-  office: 'In person at our office',
+  office: 'In-person meeting',
 };
 
 /** Event title prefix, the "how we meet" line, and the event location for each type. */
