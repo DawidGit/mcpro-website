@@ -51,7 +51,7 @@ export function submitContactForm(form: ContactFormState, turnstileToken: string
 export const AVAILABILITY_API_ENDPOINT = '/api/availability';
 export const BOOKING_API_ENDPOINT = '/api/booking';
 
-export type MeetingType = 'call' | 'online';
+export type MeetingType = 'call' | 'online' | 'office';
 
 export interface BookingDay {
   /** Chicago calendar date, YYYY-MM-DD. */

@@ -24,11 +24,22 @@ import {
 
 const AVAILABILITY_CACHE_MS = 60_000;
 
-export type MeetingType = 'call' | 'online';
+export type MeetingType = 'call' | 'online' | 'office';
+
+/** The office address; keep in sync with contactConfig.address in src/config.ts. */
+export const OFFICE_ADDRESS = '724 Bonded Parkway, Streamwood, IL 60107';
 
 export const MEETING_TYPE_LABELS: Record<MeetingType, string> = {
   call: 'Phone call',
   online: 'Online meeting (Google Meet)',
+  office: 'In person at our office',
+};
+
+/** Event title prefix, the "how we meet" line, and the event location for each type. */
+const MEETING_DETAILS: Record<MeetingType, (phone: string) => { title: string; how: string; location?: string }> = {
+  call: (phone) => ({ title: 'Call', how: `MC PRO will call ${phone}.`, location: `Phone: ${phone}` }),
+  online: () => ({ title: 'Online meeting', how: 'Join with the Google Meet link in this invitation.' }),
+  office: () => ({ title: 'Office meeting', how: `Meet us at our office: ${OFFICE_ADDRESS}.`, location: OFFICE_ADDRESS }),
 };
 
 export interface BookingRequest {
@@ -107,14 +118,14 @@ export function createBookingService(options: BookingServiceOptions): BookingSer
         }
 
         const when = formatSlot(request.start);
-        const typeLabel = request.meetingType === 'call' ? 'Call' : 'Online meeting';
+        const details = MEETING_DETAILS[request.meetingType](request.phone);
         const created = await calendar.createEvent({
           // Same visitor + same slot → same id, so a retry cannot double-book.
           id: createHash('sha256').update(`${email}|${request.start}`).digest('hex').slice(0, 40),
-          summary: `${typeLabel}: ${request.name}${request.company ? ` (${request.company})` : ''} / MC PRO, Inc.`,
+          summary: `${details.title}: ${request.name}${request.company ? ` (${request.company})` : ''} / MC PRO, Inc.`,
           description: [
             `${MEETING_TYPE_LABELS[request.meetingType]} booked on mcprogc.com.`,
-            request.meetingType === 'call' ? `MC PRO will call ${request.phone}.` : 'Join with the Google Meet link in this invitation.',
+            details.how,
             '',
             `Name: ${request.name}`,
             `Email: ${request.email}`,
@@ -125,7 +136,7 @@ export function createBookingService(options: BookingServiceOptions): BookingSer
             '',
             'Need to reschedule? Reply to this invitation or call (773) 550-0250.',
           ].join('\n'),
-          ...(request.meetingType === 'call' ? { location: `Phone: ${request.phone}` } : {}),
+          ...(details.location ? { location: details.location } : {}),
           start: request.start,
           end: request.start + SLOT_MINUTES * 60_000,
           timeZone: BOOKING_TIME_ZONE,

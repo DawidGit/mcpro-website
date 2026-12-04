@@ -184,7 +184,7 @@ export function ContactForm() {
       </h3>
       <p className="text-white/70 font-body mb-6">
         {isBooking
-          ? 'Pick a time for a 30-minute phone call or Google Meet with our team. You will get a calendar invitation right away.'
+          ? 'Pick a time for a 30-minute phone call, Google Meet or visit to our Streamwood office. You will get a calendar invitation right away.'
           : contactConfig.formDescription}
       </p>
 
@@ -298,7 +298,13 @@ export function ContactForm() {
                 <option value="">Select a meeting type</option>
                 <option value="call">Phone call</option>
                 <option value="online">Online meeting (Google Meet)</option>
+                <option value="office">In person at our office</option>
               </select>
+              {booking.meetingType === 'office' && (
+                <p className="text-xs font-body text-white/55">
+                  {contactConfig.address.replace('\n', ', ')}
+                </p>
+              )}
             </div>
           )}
           <div className="space-y-2">

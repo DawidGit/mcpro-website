@@ -42,7 +42,7 @@ const { name, email, company, projectType } = contactFormSchema.shape;
 
 /**
  * Meeting booking accepted by POST /api/booking.
- * Phone is required: MC PRO calls it for a phone meeting and uses it as a fallback for Meet.
+ * Phone is required: MC PRO calls it for a phone meeting and uses it to reach the visitor otherwise.
  */
 export const bookingSchema = z
   .object({
@@ -57,7 +57,7 @@ export const bookingSchema = z
       }),
     company,
     projectType,
-    meetingType: z.enum(['call', 'online']),
+    meetingType: z.enum(['call', 'online', 'office']),
     /** Slot start as returned by GET /api/availability (ISO-8601 UTC). */
     start: z.iso.datetime(),
     note: z.string().trim().max(2000).default(''),
