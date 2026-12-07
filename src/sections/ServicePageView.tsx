@@ -3,6 +3,7 @@ import { contactConfig, whyChooseMeConfig } from '../config';
 import { responsiveImageProps } from '../lib/responsiveImage';
 import { pageBySlug, type ServicePage } from '../pages';
 import { Footer } from './Footer';
+import { ProjectGallery } from './ProjectGallery';
 
 const phoneHref = `tel:${contactConfig.phone.replace(/\D/g, '')}`;
 /** Height of the title bar Google My Maps draws at the top of an embedded map */
@@ -108,7 +109,8 @@ export function ServicePageView({ page }: { page: ServicePage }) {
       )}
 
       <main className="max-w-4xl mx-auto px-6 md:px-12 py-16 md:py-24 space-y-16">
-        {page.serviceType && (
+        {page.projects && page.projects.length > 0 && <ProjectGallery projects={page.projects} />}
+        {page.serviceType && !page.hideStats && (
           <section aria-labelledby="by-the-numbers">
             <h2 id="by-the-numbers" className="font-sans font-bold tracking-tight text-2xl md:text-3xl mb-6">
               {whyChooseMeConfig.statsLabel}

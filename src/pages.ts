@@ -18,6 +18,21 @@ export interface PageFaq {
   answer: string;
 }
 
+export interface ProjectPhoto {
+  src: string;
+  alt: string;
+}
+
+/** A finished job shown as a card; clicking it opens a photo gallery */
+export interface CompletedProject {
+  /** Generic description only — NDA: never the client's brand name */
+  title: string;
+  location: string;
+  cover: ProjectPhoto;
+  /** Shown in the gallery pop-up */
+  photos: ProjectPhoto[];
+}
+
 export interface ServicePage {
   slug: string;
   /** Short label for links (footer, related pages, breadcrumbs) */
@@ -37,6 +52,10 @@ export interface ServicePage {
   /** schema.org Service.serviceType; omit for non-service pages (service area) */
   serviceType?: string;
   sections: PageSection[];
+  /** Hide the "By the numbers" stats block */
+  hideStats?: boolean;
+  /** Completed projects gallery, shown right under the hero */
+  projects?: CompletedProject[];
   faqs: PageFaq[];
   /** Slugs of related pages linked at the bottom */
   related: string[];
@@ -386,6 +405,7 @@ export const servicePages: ServicePage[] = [
     image: assetPath('/project-restaurant-1.jpg'),
     imageAlt: 'Restaurant dining room with bar, lounge seating and custom lighting',
     serviceType: 'Hotel and hospitality renovation',
+    hideStats: true,
     sections: [
       {
         heading: 'Hospitality spaces we renovate',
@@ -415,6 +435,34 @@ export const servicePages: ServicePage[] = [
         heading: 'Guests first',
         body: [
           'We phase the work so guests are not disturbed, keep work areas closed off and clean, and schedule noisy tasks for when they cause the least impact. You get photo updates after every shift.',
+        ],
+      },
+    ],
+    projects: [
+      {
+        title: 'Full-service hotel atrium and lobby renovation',
+        location: 'Itasca, IL',
+        cover: {
+          src: assetPath('/project-hotel-itasca-atrium-works.jpg'),
+          alt: 'Hotel atrium during renovation, with the lobby floor taped off around the elevator tower',
+        },
+        photos: [
+          {
+            src: assetPath('/project-hotel-itasca-elevator-tower.jpg'),
+            alt: 'Technician on a rope working on the atrium elevator tower under the glass roof',
+          },
+          {
+            src: assetPath('/project-hotel-itasca-lobby-lounge.jpg'),
+            alt: 'Renovated lobby lounge with linear fireplaces, gold seating and a timber pergola',
+          },
+          {
+            src: assetPath('/project-hotel-itasca-bar.jpg'),
+            alt: 'Renovated hotel bar with wood back bar, brass pendant lights and new bar stools',
+          },
+          {
+            src: assetPath('/project-hotel-itasca-lobby.jpg'),
+            alt: 'Finished atrium lobby with stone floor, lounge seating, green wall and front desk',
+          },
         ],
       },
     ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generates WebP variants (640px and up to 1280px wide) for every .jpg referenced in
-# src/config.ts and writes src/lib/responsiveImages.ts (used for srcSet in <img>).
+# src/config.ts and src/pages.ts and writes src/lib/responsiveImages.ts (used for srcSet in <img>).
 # Re-run after adding or replacing a photo:  bash scripts/build-responsive-images.sh
 # Requires ffmpeg + ffprobe.
 set -euo pipefail
@@ -11,7 +11,7 @@ out=src/lib/responsiveImages.ts
   echo "// Maps an original /public JPG path to its WebP variants for srcSet."
   echo "export const responsiveImages: Record<string, { small: string; large: string; largeWidth: number; width: number; height: number }> = {"
 } > "$out"
-for src in $(grep -o 'assetPath("/[^"]*\.jpg")' src/config.ts | grep -o '/[^"]*\.jpg' | sort -u); do
+for src in $(grep -ohE "assetPath\\(['\"]/[^'\"]*\\.jpg" src/config.ts src/pages.ts | grep -oE "/[^'\"]*\\.jpg" | sort -u); do
   f="public$src"; base="${src%.jpg}"
   w=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$f")
   h=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$f")
