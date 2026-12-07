@@ -1,8 +1,10 @@
+import { Fragment } from 'react';
 import { ArrowRight, Check, Phone } from 'lucide-react';
 import { contactConfig, whyChooseMeConfig } from '../config';
 import { responsiveImageProps } from '../lib/responsiveImage';
 import { pageBySlug, type ServicePage } from '../pages';
 import { Footer } from './Footer';
+import { PhotoCollage } from './PhotoCollage';
 import { ProjectGallery } from './ProjectGallery';
 
 const phoneHref = `tel:${contactConfig.phone.replace(/\D/g, '')}`;
@@ -36,6 +38,8 @@ export function SiteHeader() {
 
 export function ServicePageView({ page }: { page: ServicePage }) {
   const related = page.related.map(pageBySlug);
+  const collage = page.collage;
+  const collageAfter = page.sections.some((s) => s.heading === collage?.afterSection) ? collage?.afterSection : undefined;
 
   return (
     <div className="bg-offwhite text-softblack">
@@ -110,6 +114,7 @@ export function ServicePageView({ page }: { page: ServicePage }) {
 
       <main className="max-w-4xl mx-auto px-6 md:px-12 py-16 md:py-24 space-y-16">
         {page.projects && page.projects.length > 0 && <ProjectGallery projects={page.projects} />}
+        {collage && !collageAfter && <PhotoCollage collage={collage} />}
         {page.serviceType && !page.hideStats && (
           <section aria-labelledby="by-the-numbers">
             <h2 id="by-the-numbers" className="font-sans font-bold tracking-tight text-2xl md:text-3xl mb-6">
@@ -129,31 +134,34 @@ export function ServicePageView({ page }: { page: ServicePage }) {
           </section>
         )}
         {page.sections.map((section) => (
-          <section key={section.heading}>
-            <h2 className="font-sans font-bold tracking-tight text-2xl md:text-3xl mb-5">{section.heading}</h2>
-            {section.body?.map((paragraph) => (
-              <p key={paragraph} className="font-body text-base md:text-lg text-softblack/75 leading-relaxed mb-4">
-                {paragraph}
-              </p>
-            ))}
-            {section.bullets && (
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {section.bullets.map((item) => (
-                  <li key={item} className="flex gap-3 font-body text-softblack/80">
-                    <Check className="w-5 h-5 mt-0.5 shrink-0 text-forest-dark" strokeWidth={2} />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {section.cities && (
-              <ul className="mt-4 grid gap-x-6 gap-y-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 font-body text-softblack/80">
-                {section.cities.map((city) => (
-                  <li key={city}>{city}</li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <Fragment key={section.heading}>
+            <section>
+              <h2 className="font-sans font-bold tracking-tight text-2xl md:text-3xl mb-5">{section.heading}</h2>
+              {section.body?.map((paragraph) => (
+                <p key={paragraph} className="font-body text-base md:text-lg text-softblack/75 leading-relaxed mb-4">
+                  {paragraph}
+                </p>
+              ))}
+              {section.bullets && (
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {section.bullets.map((item) => (
+                    <li key={item} className="flex gap-3 font-body text-softblack/80">
+                      <Check className="w-5 h-5 mt-0.5 shrink-0 text-forest-dark" strokeWidth={2} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.cities && (
+                <ul className="mt-4 grid gap-x-6 gap-y-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 font-body text-softblack/80">
+                  {section.cities.map((city) => (
+                    <li key={city}>{city}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            {collage && section.heading === collageAfter && <PhotoCollage collage={collage} />}
+          </Fragment>
         ))}
 
         {page.faqs.length > 0 && (

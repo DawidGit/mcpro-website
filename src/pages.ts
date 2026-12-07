@@ -21,6 +21,16 @@ export interface PageFaq {
 export interface ProjectPhoto {
   src: string;
   alt: string;
+  /** Cell size in a photo collage (default square) */
+  shape?: 'square' | 'wide' | 'tall' | 'large';
+}
+
+/** Mosaic of job-site photos; clicking one opens a full-screen viewer */
+export interface PhotoCollage {
+  heading: string;
+  /** Heading of the section to show the collage after; right under the hero when unset or not found */
+  afterSection?: string;
+  photos: ProjectPhoto[];
 }
 
 /** A finished job shown as a card; clicking it opens a photo gallery */
@@ -56,6 +66,8 @@ export interface ServicePage {
   hideStats?: boolean;
   /** Completed projects gallery, shown right under the hero */
   projects?: CompletedProject[];
+  /** Photo collage; placement set by its afterSection */
+  collage?: PhotoCollage;
   faqs: PageFaq[];
   /** Slugs of related pages linked at the bottom */
   related: string[];
@@ -504,6 +516,41 @@ export const servicePages: ServicePage[] = [
     image: assetPath('/featured-office-complex.jpg'),
     imageAlt: 'Commercial building entrance lit up at dusk',
     serviceType: 'Night and after-hours construction',
+    hideStats: true,
+    collage: {
+      heading: 'Our crews on night shifts',
+      afterSection: 'How phased renovations work',
+      photos: [
+        {
+          src: assetPath('/night-work-framing-overview.jpg'),
+          alt: 'Night shift on a commercial build-out: new wood floor framing over a steel beam, lit by work lights',
+          shape: 'large',
+        },
+        {
+          src: assetPath('/night-work-floor-framing.jpg'),
+          alt: 'Underside of new floor joists and decking, framed by our crew after dark',
+          shape: 'tall',
+        },
+        {
+          src: assetPath('/night-work-trash-enclosure.jpg'),
+          alt: 'New masonry trash enclosure built at dusk behind a commercial property',
+        },
+        {
+          src: assetPath('/night-work-store-interior.jpg'),
+          alt: 'Store interior during an overnight remodel, with ceiling grid open and floor protection down',
+        },
+        {
+          src: assetPath('/night-work-joists-steel-beam.jpg'),
+          alt: 'Joists, blocking and steel beam of a second-floor addition, with scaffolding below',
+          shape: 'tall',
+        },
+        {
+          src: assetPath('/night-work-trash-enclosure-gate.jpg'),
+          alt: 'Finished block trash enclosure with steel gate frames at dusk',
+          shape: 'wide',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'How phased renovations work',
