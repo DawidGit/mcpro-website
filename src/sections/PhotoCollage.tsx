@@ -4,12 +4,14 @@ import { responsiveImageProps } from '../lib/responsiveImage';
 import type { PhotoCollage as PhotoCollageData } from '../pages';
 import { PhotoLightbox } from './PhotoLightbox';
 
-/** Grid cell per photo shape. Order photos large, tall, square, square, tall, wide to fill
- *  both the 2-column (mobile) and 3-column grid without holes; "wide" is tall on mobile. */
+/** Grid cell per photo shape. "wide" is tall on mobile and two columns wide from md up;
+ *  "panorama" is two columns wide everywhere. Order photos so both the 2-column (mobile)
+ *  and 3-column grid fill without holes. */
 const cellClass = {
   large: 'col-span-2 row-span-2',
   wide: 'row-span-2 md:row-span-1 md:col-span-2',
   tall: 'row-span-2',
+  panorama: 'col-span-2',
   square: '',
 } as const;
 

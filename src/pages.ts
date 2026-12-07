@@ -22,7 +22,7 @@ export interface ProjectPhoto {
   src: string;
   alt: string;
   /** Cell size in a photo collage (default square) */
-  shape?: 'square' | 'wide' | 'tall' | 'large';
+  shape?: 'square' | 'wide' | 'tall' | 'large' | 'panorama';
 }
 
 /** Mosaic of job-site photos; clicking one opens a full-screen viewer */
@@ -171,6 +171,46 @@ export const servicePages: ServicePage[] = [
     image: assetPath('/service-commercial-buildout.jpg'),
     imageAlt: 'Commercial storefront interior during build-out with ceiling grid, framing and new counters',
     serviceType: 'Commercial remodeling',
+    collage: {
+      heading: 'From our commercial job sites',
+      afterSection: 'Trades we self-perform',
+      photos: [
+        {
+          src: assetPath('/commercial-remodeling-roof-deck.jpg'),
+          alt: 'Crew rolling out roofing underlayment on the new plywood roof deck of a commercial addition',
+          shape: 'large',
+        },
+        {
+          src: assetPath('/commercial-remodeling-roof-tie-in.jpg'),
+          alt: 'New roof framing tied into the existing building, with the old trusses opened up',
+          shape: 'tall',
+        },
+        {
+          src: assetPath('/commercial-remodeling-second-floor-framing.jpg'),
+          alt: 'Second-floor addition framing: new joists and stud walls above a commercial building',
+          shape: 'wide',
+        },
+        {
+          src: assetPath('/commercial-remodeling-block-walls.jpg'),
+          alt: 'New concrete block walls going up next to scaffolding at dusk',
+          shape: 'tall',
+        },
+        {
+          src: assetPath('/commercial-remodeling-shell-panorama.jpg'),
+          alt: 'Panorama of a commercial shell with new steel columns, block walls and an open storefront',
+          shape: 'panorama',
+        },
+        {
+          src: assetPath('/commercial-remodeling-storefront-opening.jpg'),
+          alt: 'New storefront opening with steel columns under an insulated wood roof structure',
+          shape: 'wide',
+        },
+        {
+          src: assetPath('/commercial-remodeling-floor-joists.jpg'),
+          alt: 'Roof joists framed over a commercial space, next to the existing flat roof and rooftop units',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Commercial spaces we remodel',
